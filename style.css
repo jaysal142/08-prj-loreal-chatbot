@@ -72,19 +72,32 @@ body {
   white-space: pre-line;
 }
 
-/* messages */
+/* messages: each one is a rounded "bubble" */
 .msg {
+  max-width: 75%; /* bubbles never stretch across the whole window */
+  width: fit-content; /* bubble is only as wide as its text */
   margin-bottom: 14px;
+  padding: 10px 16px;
   line-height: 1.5;
+  border-radius: 18px;
+  overflow-wrap: anywhere; /* long words wrap instead of overflowing */
 }
 
+/* user bubble: black, on the right side */
 .msg.user {
-  color: var(--brand-black);
-  font-weight: 500;
+  margin-left: auto; /* pushes the bubble to the right */
+  background: var(--brand-black);
+  color: var(--brand-white);
+  border-bottom-right-radius: 4px; /* small "tail" corner */
 }
 
+/* assistant bubble: white with a gold border, on the left side */
 .msg.ai {
-  color: var(--brand-gray);
+  margin-right: auto; /* keeps the bubble on the left */
+  background: var(--brand-white);
+  color: var(--brand-black);
+  border: 1px solid var(--brand-gold);
+  border-bottom-left-radius: 4px; /* small "tail" corner */
 }
 
 /* input row */

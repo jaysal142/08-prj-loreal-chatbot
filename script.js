@@ -7,7 +7,7 @@ const sendBtn = document.getElementById("sendBtn");
 /* The class-hosted Cloudflare Worker URL.
    Replace this with the Worker URL your instructor gave you.
    No API key is needed here: the Worker keeps the key secret. */
-const WORKER_URL = "https://loreal-chatbot.your-subdomain.workers.dev/";
+const WORKER_URL = "https://loreal-chatbot.jayden-salgado.workers.dev/";
 
 /* System prompt: tells the AI who it is and what it is allowed to talk about */
 const systemPrompt = `You are the L'Oréal Smart Product Advisor, a friendly and professional beauty assistant.
@@ -27,9 +27,50 @@ Rules:
 - For medical or serious skin concerns, suggest talking to a dermatologist.
 - Keep answers short, warm, and easy to follow. Use simple steps or bullet points for routines.`;
 
-/* Conversation history: starts with the system prompt.
-   Every user message and AI reply is added here so the AI remembers the chat. */
-const messages = [{ role: "system", content: systemPrompt }];
+/* Conversation history: every user message and AI reply is added here
+   so the AI remembers what was said earlier in the chat. */
+const chatHistory = [];
+
+/* Extra details we remember about the user */
+const userContext = {
+  name: "", // the user's name (if they told us)
+  pastQuestions: [], // the last few questions they asked
+};
+
+/* Look at a message and save useful details (like the user's name) */
+function updateContext(text) {
+  // Look for phrases like "my name is Sam" or "call me Sam"
+  const nameMatch = text.match(/(?:my name is|call me|i'm called)\s+([A-Za-z'-]+)/i);
+  if (nameMatch) {
+    userContext.name = nameMatch[1];
+  }
+
+  // Remember the question, but only keep the 5 most recent ones
+  userContext.pastQuestions.push(text);
+  if (userContext.pastQuestions.length > 5) {
+    userContext.pastQuestions.shift();
+  }
+}
+
+/* Build the list of messages to send to the AI.
+   It starts with the system prompt plus what we know about the user,
+   followed by the chat history. */
+function buildMessages() {
+  let contextNote = "";
+
+  if (userContext.name) {
+    contextNote += `\n\nThe user's name is ${userContext.name}. Use their name naturally from time to time.`;
+  }
+
+  if (userContext.pastQuestions.length > 0) {
+    contextNote += `\n\nThe user's recent questions, oldest first:\n- ${userContext.pastQuestions.join("\n- ")}\nUse these to give consistent, personalized answers and to understand follow-up questions.`;
+  }
+
+  return [
+    { role: "system", content: systemPrompt + contextNote },
+    ...chatHistory,
+  ];
+}
 
 /* Add one message to the chat window.
    role is "user" or "ai" (these match the CSS classes .msg.user and .msg.ai) */
@@ -57,9 +98,10 @@ chatForm.addEventListener("submit", async (e) => {
   const text = userInput.value.trim();
   if (text === "") return;
 
-  // 2. Show the user's message and clear the input box
+  // 2. Show the user's message (older messages stay in the chat window)
   addMessage("user", text);
-  messages.push({ role: "user", content: text });
+  chatHistory.push({ role: "user", content: text });
+  updateContext(text); // remember the name and question
   userInput.value = "";
 
   // 3. Show a temporary "thinking" message and disable the form while waiting
@@ -73,7 +115,7 @@ chatForm.addEventListener("submit", async (e) => {
     const response = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: messages }),
+      body: JSON.stringify({ messages: buildMessages() }),
     });
 
     // 5. Turn the response into a JavaScript object
@@ -84,10 +126,18 @@ chatForm.addEventListener("submit", async (e) => {
 
     // 7. Replace "Thinking…" with the reply and save it in the history
     thinkingDiv.textContent = reply;
-    messages.push({ role: "assistant", content: reply });
+    chatHistory.push({ role: "assistant", content: reply });
+
+    // Keep only the last 20 messages so requests don't grow too large
+    if (chatHistory.length > 20) {
+      chatHistory.splice(0, chatHistory.length - 20);
+    }
   } catch (error) {
     // If anything goes wrong, show a friendly error message
     console.error("Error:", error);
+
+    // Remove the unanswered question so the history stays in user/assistant pairs
+    chatHistory.pop();
     thinkingDiv.textContent =
       "Sorry, something went wrong. Please try again in a moment.";
   } finally {
