@@ -1,3 +1,15 @@
+/* —— brand colors ——
+   L'Oréal's look is clean black and white with a warm gold accent.
+   Change a color here and it updates everywhere it is used. */
+:root {
+  --brand-black: #000000; /* main brand color */
+  --brand-white: #ffffff; /* clean background */
+  --brand-gold: #b8996b; /* warm gold accent */
+  --brand-gold-dark: #8c7348; /* darker gold, easier to read as text */
+  --brand-light: #f6f3ee; /* soft warm off-white for panels */
+  --brand-gray: #555555; /* softer text color */
+}
+
 /* —— basic reset —— */
 * {
   box-sizing: border-box;
@@ -8,7 +20,8 @@
 /* —— body + fonts —— */
 body {
   font-family: "Montserrat", Arial, Helvetica, sans-serif;
-  color: #333;
+  color: var(--brand-black);
+  background: var(--brand-white);
   display: flex;
   justify-content: center;
 }
@@ -22,11 +35,24 @@ body {
 .site-header {
   text-align: center;
   padding-top: 50px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--brand-gold); /* thin gold line under the header */
+}
+
+/* logo in the header */
+.site-logo {
+  display: block; /* lets us center it with auto margins */
+  width: 200px; /* keeps the logo a reasonable size */
+  max-width: 100%; /* shrinks on small screens */
+  margin: 0 auto 20px;
 }
 
 .site-title {
-  font-size: 22px;
+  font-family: "Bodoni Moda", Georgia, serif; /* elegant serif for headings */
+  font-size: 26px;
   font-weight: 500;
+  letter-spacing: 2px; /* a little spacing gives a luxury-brand look */
+  text-transform: uppercase;
   margin-bottom: 10px;
 }
 
@@ -37,12 +63,12 @@ body {
 
 .chat-window {
   height: 360px;
-  border: 1px solid #000;
+  border: 1px solid var(--brand-gold);
   padding: 20px;
   font-size: 18px;
   line-height: 1.5;
   overflow-y: auto;
-  background: #fafafa;
+  background: var(--brand-light);
   white-space: pre-line;
 }
 
@@ -53,11 +79,12 @@ body {
 }
 
 .msg.user {
-  color: #000;
+  color: var(--brand-black);
+  font-weight: 500;
 }
 
 .msg.ai {
-  color: #666666;
+  color: var(--brand-gray);
 }
 
 /* input row */
@@ -70,19 +97,20 @@ body {
 .chat-form input {
   flex: 1;
   padding: 12px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--brand-gold);
+  background: var(--brand-white);
   font-size: 18px;
 }
 
 .chat-form input:focus {
-  outline: 2px solid #000;
+  outline: 2px solid var(--brand-black);
   outline-offset: 2px;
 }
 
 .chat-form button {
   font-size: 18px;
-  background: #000;
-  color: #fff;
+  background: var(--brand-black);
+  color: var(--brand-white);
   border: none;
   padding: 12px;
   width: 48px;
@@ -98,12 +126,14 @@ body {
   font-size: 24px;
 }
 
+/* gold on hover, with a black icon so it stays easy to see */
 .chat-form button:hover {
-  background: #666666;
+  background: var(--brand-gold);
+  color: var(--brand-black);
 }
 
 .chat-form button:focus {
-  outline: 2px solid #000;
+  outline: 2px solid var(--brand-gold);
   outline-offset: 2px;
 }
 
@@ -123,9 +153,11 @@ body {
 /* footer */
 .site-footer {
   margin: 60px 0 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--brand-gold);
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: var(--brand-gray);
 }
 
 .site-footer nav {
@@ -134,10 +166,10 @@ body {
 
 .site-footer a {
   margin: 0 8px;
-  color: #000;
+  color: var(--brand-black);
   text-decoration: none;
 }
 
 .site-footer a:hover {
-  color: #666666;
+  color: var(--brand-gold-dark);
 }
